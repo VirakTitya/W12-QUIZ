@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'grocery_form.dart';
 import '../../data/mock_grocery_repository.dart';
 import '../../models/grocery.dart';
 
@@ -11,8 +12,16 @@ class GroceryList extends StatefulWidget {
 }
 
 class _GroceryListState extends State<GroceryList> {
+  final List<Grocery> _groceryItems = List.of(dummyGroceryItems);
   void onCreate() {
-    // TODO-4 - Navigate to the form screen using the Navigator push
+    Navigator.of(context)
+        .push<Grocery>(MaterialPageRoute(builder: (ctx) => const NewItem()))
+        .then((value) {
+      if (value == null) return;
+      setState(() {
+        _groceryItems.add(value);
+      });
+    });
   }
 
   @override
@@ -30,7 +39,7 @@ class _GroceryListState extends State<GroceryList> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Your Groceries'),
-        actions: [IconButton(onPressed: () => {}, icon: const Icon(Icons.add))],
+        actions: [IconButton(onPressed: onCreate, icon: const Icon(Icons.add))],
       ),
       body: content,
     );

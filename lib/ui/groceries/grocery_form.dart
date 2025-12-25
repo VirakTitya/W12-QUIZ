@@ -43,10 +43,24 @@ class _NewItemState extends State<NewItem> {
 
   void onReset() {
     // Will be implemented later - Reset all fields to the initial values
+    setState(() {
+      _nameController.text = defautName;
+      _quantityController.text = defaultQuantity.toString();
+      _selectedCategory = defaultCategory;
+    });
   }
 
   void onAdd() {
     // Will be implemented later - Create and return the new grocery
+    final parsedQuantity = int.tryParse(_quantityController.text.trim());
+    final name = _nameController.text.trim();
+
+    if (parsedQuantity == null || parsedQuantity <= 0 || name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a name and a positive quantity')),
+      );
+      return;
+    }
   }
 
   @override
@@ -70,13 +84,31 @@ class _NewItemState extends State<NewItem> {
                   child: TextField(
                     controller: _quantityController,
                     decoration: const InputDecoration(label: Text('Quantity')),
+                    keyboardType: TextInputType.number,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: DropdownButtonFormField<GroceryCategory>(
                     initialValue: _selectedCategory,
-                    items: [  ],
+                    items: GroceryCategory.values
+                        .map(
+                          (category) => DropdownMenuItem(
+                            value: category,
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 15,
+                                  height: 15,
+                                  color: category.color,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(category.label),
+                              ],
+                            ),
+                          ),
+                        )
+                        .toList(),
                     onChanged: (value) {
                       if (value != null) {
                         setState(() {
